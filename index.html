@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>UCO Bank – Branch Credit & Operations Hub</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0f172a;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* UCO Bank Yellow & Blue Top Navigation Bar */
+    .hub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: #003366; /* UCO Bank Blue */
+      border-bottom: 3px solid #ffcc00; /* UCO Bank Yellow */
+      color: #ffffff;
+      flex: none;
+      flex-wrap: wrap;
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+    }
+    .hub-badge {
+      background: #ffcc00;
+      color: #003366;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .hub-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hub-tab {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .hub-tab:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .hub-tab.active {
+      background: #ffcc00;
+      color: #003366;
+      border-color: #ffcc00;
+      font-weight: 800;
+    }
+    .hub-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #f8fafc;
+    }
+
+    /* Hide the top hub bar automatically when opened via mobile QR photo link */
+    body.qr-mobile-mode .hub-bar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="hub-bar" id="hubBar">
+    <div class="hub-brand">
+      <span class="hub-badge">UCO BANK</span>
+      <span>Branch Digital Portal Hub</span>
+    </div>
+    <nav class="hub-tabs" id="hubTabs">
+      <button type="button" class="hub-tab active" data-portal="kcc">🌾 KCC Portal</button>
+      <!-- Add more portals here anytime by adding a button + URL below -->
+      <button type="button" class="hub-tab" data-portal="gold">🪙 Gold Loan Portal</button>
+      <button type="button" class="hub-tab" data-portal="kyc">📋 Branch Service / KYC</button>
+    </nav>
+  </header>
+
+  <iframe
+    id="portalFrame"
+    class="hub-frame"
+    src="about:blank"
+    allow="geolocation *; camera *; microphone *; clipboard-write *"
+    allowfullscreen>
+  </iframe>
+
+  <script>
+    (function() {
+      // Configure your Apps Script /exec URLs here
+      const PORTALS = {
+        kcc:  'https://script.google.com/macros/s/AKfycbwxshPJcVCdrs6la5yMcWCZF-EFUQLW8h09DJSrx_F8CkMhovgCM7mCawmtw083cL-A/exec',
+        gold: 'https://script.google.com/macros/s/AKfycbxoL1_mG0BzUf-dcU3CLJ0v7lgk1n5d1YnGdiQuow2nk3QEnU6rbusqhBPhep_T_HNY/exec',
+        kyc:  'PASTE_YOUR_KYC_PORTAL_EXEC_URL_HERE_OR_LEAVE_BLANK'
+      };
+
+      const frame = document.getElementById('portalFrame');
+      const tabs = document.querySelectorAll('.hub-tab');
+      const search = window.location.search || '';
+
+      function loadPortal(key, queryStr) {
+        const baseUrl = (PORTALS[key] || '').split('?')[0].trim();
+        if (!baseUrl || baseUrl.startsWith('PASTE_')) {
+          frame.srcdoc = '<div style="font-family:sans-serif;padding:40px;text-align:center;color:#334155"><h2>Portal Coming Soon</h2><p>Add the Apps Script Web App URL for <b>' + key.toUpperCase() + '</b> in <code>index.html</code>.</p></div>';
+          return;
+        }
+        frame.removeAttribute('srcdoc');
+        frame.src = baseUrl + (queryStr || '');
+        tabs.forEach(btn => btn.classList.toggle('active', btn.dataset.portal === key));
+      }
+
+      // If scanned from a mobile QR code (?photoUpload=...), open KCC PhotoUpload full-screen
+      if (search.includes('photoUpload=') || search.includes('page=borrower-photo-upload')) {
+        document.body.classList.add('qr-mobile-mode');
+        loadPortal('kcc', search);
+        return;
+      }
+
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => loadPortal(btn.dataset.portal, ''));
+      });
+
+      // Default to KCC Portal on load
+      loadPortal('kcc', search);
+    })();
+  </script>
+</body>
+</html>
